@@ -1,0 +1,249 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main.gd" id="1_main"]
+[ext_resource type="Script" path="res://player.gd" id="2_player"]
+[ext_resource type="Script" path="res://boss.gd" id="3_boss"]
+[ext_resource type="Script" path="res://floating_island.gd" id="4_island"]
+[ext_resource type="Script" path="res://ui_manager.gd" id="5_ui"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.22, 0.52, 0.90, 1)
+sky_horizon_color = Color(0.74, 0.88, 1.0, 1)
+ground_bottom_color = Color(0.45, 0.65, 0.88, 1)
+ground_horizon_color = Color(0.74, 0.88, 1.0, 1)
+sun_angle_max = 28.0
+
+[sub_resource type="Sky" id="Sky_env"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_world"]
+background_mode = 2
+sky = SubResource("Sky_env")
+ambient_light_source = 3
+ambient_light_energy = 0.65
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.35
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_platform"]
+height = 1.6
+radius = 16.0
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.4
+height = 1.9
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_boss"]
+radius = 0.72
+height = 3.4
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_world")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766044, -0.454519, 0.454519, 0, 0.707107, 0.707107, -0.642788, -0.541675, 0.541675, 10, 18, 12)
+light_color = Color(1, 0.97, 0.92, 1)
+light_energy = 1.25
+shadow_enabled = true
+
+[node name="Platform" type="StaticBody3D" parent="."]
+script = ExtResource("4_island")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Platform"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, 0)
+shape = SubResource("CylinderShape3D_platform")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 7)
+script = ExtResource("2_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Boss" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -6)
+script = ExtResource("3_boss")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Boss"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+shape = SubResource("CapsuleShape3D_boss")
+
+[node name="CameraRig" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 15.5)
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+fov = 60.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="MarginPlayer" type="MarginContainer" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -324.0
+offset_top = -78.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="VBoxPlayer" type="VBoxContainer" parent="HUD/MarginPlayer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="PlayerHPLabel" type="Label" parent="HUD/MarginPlayer/VBoxPlayer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "JOGADOR  100 / 100"
+horizontal_alignment = 2
+
+[node name="PlayerHPBar" type="ProgressBar" parent="HUD/MarginPlayer/VBoxPlayer"]
+custom_minimum_size = Vector2(300, 22)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="MarginControls" type="MarginContainer" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -44.0
+offset_right = 760.0
+offset_bottom = -20.0
+grow_vertical = 0
+
+[node name="ControlsHint" type="Label" parent="HUD/MarginControls"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.94, 0.9, 0.92)
+theme_override_font_sizes/font_size = 13
+text = "WASD: Mover | Espaço: Pular | Shift: Esquivar | Clique Esq.: Atacar | R: Reiniciar | P: Teste | Esc: Pausa"
+vertical_alignment = 2
+
+[node name="MarginBoss" type="MarginContainer" parent="HUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 20.0
+offset_right = 260.0
+offset_bottom = 80.0
+grow_horizontal = 2
+
+[node name="VBoxBoss" type="VBoxContainer" parent="HUD/MarginBoss"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BossHPLabel" type="Label" parent="HUD/MarginBoss/VBoxBoss"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "BOSS  240 / 240"
+horizontal_alignment = 1
+
+[node name="BossHPBar" type="ProgressBar" parent="HUD/MarginBoss/VBoxBoss"]
+custom_minimum_size = Vector2(520, 22)
+layout_mode = 2
+max_value = 240.0
+value = 240.0
+show_percentage = false
+
+[node name="StatusPanel" type="PanelContainer" parent="HUD"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -60.0
+offset_right = 200.0
+offset_bottom = 60.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxStatus" type="VBoxContainer" parent="HUD/StatusPanel"]
+layout_mode = 2
+alignment = 1
+
+[node name="StatusTitle" type="Label" parent="HUD/StatusPanel/VBoxStatus"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "BOSS DERROTADO!"
+horizontal_alignment = 1
+
+[node name="StatusSub" type="Label" parent="HUD/StatusPanel/VBoxStatus"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Pressione R para jogar novamente"
+horizontal_alignment = 1
+
+[node name="Crosshair" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Dot" type="ColorRect" parent="HUD/Crosshair"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 14.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.9)
+
+[node name="TopTick" type="ColorRect" parent="HUD/Crosshair"]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 2.0
+offset_right = 13.0
+offset_bottom = 7.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.72)
+
+[node name="BottomTick" type="ColorRect" parent="HUD/Crosshair"]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 17.0
+offset_right = 13.0
+offset_bottom = 22.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.72)
+
+[node name="LeftTick" type="ColorRect" parent="HUD/Crosshair"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 11.0
+offset_right = 7.0
+offset_bottom = 13.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.72)
+
+[node name="RightTick" type="ColorRect" parent="HUD/Crosshair"]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 11.0
+offset_right = 22.0
+offset_bottom = 13.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.72)
+
+[node name="UIManager" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 10
+script = ExtResource("5_ui")
